@@ -299,7 +299,7 @@ function CreateFigureCard() {
     setForm({
       name: proposal.name,
       youtubeTitle: proposal.youtubeTitle,
-      thumbnailTitle: proposal.thumbnailTitle ?? "",
+      thumbnailTitle: proposal.hook ?? proposal.thumbnailTitle ?? "",
       summary: proposal.summary,
       notes: proposal.notes ?? "",
       tags: (proposal.tags ?? []).join(", "),
@@ -345,10 +345,9 @@ function CreateFigureCard() {
       aiPlan: proposal
         ? {
             summary: proposal.summary,
-            hook: proposal.hook,
+            hook: form.thumbnailTitle.trim() || proposal.hook,
             thumbnailIdea: proposal.thumbnailIdea,
-            thumbnailTitle:
-              form.thumbnailTitle.trim() || proposal.thumbnailTitle,
+            thumbnailTitle: proposal.thumbnailTitle,
             sources: proposal.sourceHints,
             tags: proposal.tags,
           }
@@ -440,9 +439,10 @@ function CreateFigureCard() {
             <p className="font-semibold text-brand-100">AIからの提案</p>
             <ul className="mt-1 space-y-1">
               <li>・{proposal.summary}</li>
-              {proposal.hook && <li>・Hook: {proposal.hook}</li>}
-              {proposal.thumbnailTitle && (
-                <li>・サムネタイトル: {proposal.thumbnailTitle}</li>
+              {(proposal.hook || proposal.thumbnailTitle) && (
+                <li>
+                  ・サムネ文言: {proposal.hook || proposal.thumbnailTitle}
+                </li>
               )}
               {proposal.thumbnailIdea && (
                 <li>・Thumbnail: {proposal.thumbnailIdea}</li>
@@ -801,6 +801,17 @@ function FigureDetailCard({ figure }: { figure: Figure | null }) {
           onChange={(event) => updateField("youtubeTitle")(event.target.value)}
           placeholder="【◯◯の名言】..."
         />
+        {figure.aiPlan &&
+          (figure.aiPlan.hook || figure.aiPlan.thumbnailTitle) && (
+            <div className="rounded-md border border-slate-700 bg-slate-800/50 px-3 py-2">
+              <label className="text-xs font-medium text-slate-300">
+                サムネ文言
+              </label>
+              <div className="mt-1 text-sm text-slate-200">
+                {figure.aiPlan.hook || figure.aiPlan.thumbnailTitle}
+              </div>
+            </div>
+          )}
         <Select
           label="ステータス"
           value={local.status}
@@ -834,9 +845,11 @@ function FigureDetailCard({ figure }: { figure: Figure | null }) {
             <p className="font-semibold text-slate-200">AIプラン</p>
             <ul className="mt-1 space-y-1">
               {figure.aiPlan.summary && <li>・{figure.aiPlan.summary}</li>}
-              {figure.aiPlan.hook && <li>・Hook: {figure.aiPlan.hook}</li>}
-              {figure.aiPlan.thumbnailTitle && (
-                <li>・サムネ文言: {figure.aiPlan.thumbnailTitle}</li>
+              {(figure.aiPlan.hook || figure.aiPlan.thumbnailTitle) && (
+                <li>
+                  ・サムネ文言:{" "}
+                  {figure.aiPlan.hook || figure.aiPlan.thumbnailTitle}
+                </li>
               )}
               {figure.aiPlan.thumbnailIdea && (
                 <li>・Thumbnail: {figure.aiPlan.thumbnailIdea}</li>
